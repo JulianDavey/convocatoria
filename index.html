@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Convocatoria Equipo AI 2026 - Sol de Justicia</title>
+    <meta name="description" content="Únete al equipo pionero de desarrollo e innovación con Inteligencia Artificial.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --neon-blue: #00f3ff;
+            --neon-purple: #bc13fe;
+            --bg-dark: #050505;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #ffffff;
+            font-family: 'Rajdhani', sans-serif;
+            overflow-x: hidden;
+        }
+
+        h1,
+        h2,
+        h3,
+        .font-orbitron {
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        /* 3D Canvas Background */
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.6;
+        }
+
+        /* Glassmorphism */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        .glass-card:hover {
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.2);
+            transform: translateY(-5px);
+            transition: all 0.3s ease;
+        }
+
+        /* Neon Text */
+        .neon-text {
+            color: #fff;
+            text-shadow: 0 0 5px #fff, 0 0 10px #fff, 0 0 20px var(--neon-blue), 0 0 30px var(--neon-blue), 0 0 40px var(--neon-blue);
+        }
+
+        .neon-purple {
+            text-shadow: 0 0 5px #fff, 0 0 10px #fff, 0 0 20px var(--neon-purple), 0 0 30px var(--neon-purple), 0 0 40px var(--neon-purple);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--neon-blue);
+            border-radius: 4px;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            animation: fadeIn 0.5s;
+        }
+
+        .modal-content {
+            position: relative;
+            margin: 5% auto;
+            padding: 0;
+            width: 80%;
+            max-width: 900px;
+            background: #000;
+            border: 2px solid var(--neon-blue);
+            box-shadow: 0 0 50px var(--neon-blue);
+        }
+
+        .close-modal {
+            position: absolute;
+            right: -20px;
+            top: -20px;
+            background: var(--neon-purple);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 1001;
+        }
+
+        /* Iframe Showcase */
+        .browser-mockup {
+            border-top: 2em solid rgba(230, 230, 230, 0.7);
+            box-shadow: 0 0.1em 1em 0 rgba(0, 0, 0, 0.4);
+            position: relative;
+            border-radius: 3px 3px 0 0;
+        }
+
+        .browser-mockup:before {
+            display: block;
+            position: absolute;
+            content: '';
+            top: -1.25em;
+            left: 1em;
+            width: 0.5em;
+            height: 0.5em;
+            border-radius: 50%;
+            background-color: #f44;
+            box-shadow: 0 0 0 2px #f44, 1.5em 0 0 2px #9b3, 3em 0 0 2px #fb5;
+        }
+
+        .browser-mockup iframe {
+            width: 100%;
+            height: 400px;
+            border: none;
+            background: white;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0
+            }
+
+            to {
+                opacity: 1
+            }
+        }
+
+        .btn-glow {
+            position: relative;
+            z-index: 1;
+            overflow: hidden;
+            transition: color 0.3s;
+        }
+
+        .btn-glow::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+            z-index: -1;
+        }
+
+        .btn-glow:hover::before {
+            left: 100%;
+        }
+    </style>
+</head>
+
+<body class="antialiased">
+
+    <!-- 3D Background Container -->
+    <div id="canvas-container"></div>
+
+    <!-- Video Modal -->
+    <div id="videoModal" class="modal flex items-center justify-center">
+        <div class="modal-content glass-card rounded-lg overflow-hidden relative">
+            <span class="close-modal">&times;</span>
+            <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; background: #000;">
+                <video id="intro-video"
+                    style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover;"
+                    playsinline muted>
+                    <source src="" type="video/mp4">
+                </video>
+            </div>
+            <div class="p-6 text-center">
+                <h3 class="text-2xl font-orbitron text-white mb-4">¿Estás listo para el reto?</h3>
+                <a href="https://docs.google.com/forms/d/e/1FAIpQLSdrZL0spcms0wOBPw6_WVLF1h5NttfWt1v7FMVzvje_qiHriQ/viewform?usp=header"
+                    target="_blank"
+                    class="inline-block px-8 py-3 bg-gradient-to-r from-purple-600 to-blue-600 rounded-full font-bold text-lg hover:shadow-[0_0_20px_rgba(188,19,254,0.7)] transition-all">ÚNETE
+                    AHORA</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 top-0 left-0 border-b border-white/10 bg-black/50 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center">
+                    <img src="https://soldejusticia.org.co/wp-content/uploads/2026/02/ICSJ_RGB_HORIZONTAL.png"
+                        alt="Sol de Justicia AI Team" class="h-12 w-auto object-contain">
+                </div>
+                <div>
+                    <a href="https://docs.google.com/forms/d/e/1FAIpQLSdrZL0spcms0wOBPw6_WVLF1h5NttfWt1v7FMVzvje_qiHriQ/viewform?usp=header"
+                        target="_blank"
+                        class="px-6 py-2 rounded-full border border-blue-500 text-blue-400 hover:bg-blue-500 hover:text-white transition-all btn-glow font-orbitron text-sm">
+                        INSCRIBIRSE
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="relative pt-32 pb-16 flex items-center min-h-screen">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full text-center z-10">
+            <div class="inline-block px-4 py-1 mb-4 border border-blue-500/30 rounded-full glass-card">
+                <span class="text-blue-400 font-bold tracking-widest text-sm">CONVOCATORIA OFICIAL 2026</span>
+            </div>
+            <h1 class="text-5xl md:text-7xl font-bold mb-6 leading-tight">
+                EQUIPO DE DESARROLLO E <br />
+                <span
+                    class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-600 neon-text">INNOVACIÓN
+                    CON IA</span>
+            </h1>
+            <p class="text-xl md:text-2xl text-gray-300 mb-10 max-w-3xl mx-auto opacity-0 animate-fade-in-up"
+                style="animation-delay: 0.5s; animation-fill-mode: forwards;">
+                ¿Te gustaría formar parte de un equipo pionero que diseñará y desarrollará soluciones tecnológicas para
+                fortalecer nuestra iglesia local?
+            </p>
+            <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <a href="#about"
+                    class="px-8 py-4 bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg text-white font-bold backdrop-blur-sm transition-all">
+                    SABER MÁS
+                </a>
+                <a href="https://docs.google.com/forms/d/e/1FAIpQLSdrZL0spcms0wOBPw6_WVLF1h5NttfWt1v7FMVzvje_qiHriQ/viewform?usp=header"
+                    target="_blank"
+                    class="px-8 py-4 bg-gradient-to-r from-blue-600 to-purple-600 rounded-lg text-white font-bold hover:shadow-[0_0_30px_rgba(0,243,255,0.4)] transition-all transform hover:scale-105">
+                    POSTULARME AHORA
+                </a>
+            </div>
+
+            <!-- Scroll Arrow -->
+            <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 animate-bounce cursor-pointer">
+                <a href="#about" class="text-white opacity-70 hover:opacity-100 transition-opacity">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+                    </svg>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Project Intro -->
+    <section id="about" class="py-20 bg-black/30 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                <div class="space-y-6">
+                    <h2 class="text-4xl font-orbitron font-bold text-white border-l-4 border-blue-500 pl-4">VISIÓN
+                        ESTRATÉGICA</h2>
+                    <p class="text-gray-300 text-lg leading-relaxed">
+                        Estamos dando inicio a un proyecto estratégico que busca crear herramientas <span
+                            class="text-blue-400 font-bold">reales, funcionales y escalables</span> que primero
+                        beneficien nuestra iglesia y, una vez validadas, puedan servir a muchas otras.
+                    </p>
+                    <div class="p-6 glass-card rounded-xl border-l-4 border-purple-500">
+                        <p class="text-xl italic text-white">
+                            "No se trata de experimentar por curiosidad. <br />
+                            Se trata de construir soluciones concretas con impacto."
+                        </p>
+                    </div>
+                </div>
+                <div class="relative">
+                    <!-- Tech Illustration using CSS/HTML -->
+                    <div
+                        class="relative w-full h-80 rounded-2xl overflow-hidden glass-card flex items-center justify-center">
+                        <div class="absolute inset-0 bg-gradient-to-br from-blue-500/20 to-purple-600/20"></div>
+                        <div class="text-center z-10">
+                            <div class="text-6xl mb-2">🚀</div>
+                            <h3 class="text-2xl font-bold font-orbitron">Iglesia + Tecnología</h3>
+                            <p class="text-blue-300">Proyecto 2026</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Requirements (No Coding Needed) -->
+    <section class="py-20 relative">
+        <div class="absolute top-0 right-0 w-1/3 h-full bg-gradient-to-l from-blue-900/20 to-transparent"></div>
+        <div class="max-w-7xl mx-auto px-4 text-center mb-16">
+            <h2 class="text-4xl font-orbitron font-bold mb-4">¿NECESITAS SABER PROGRAMACIÓN?</h2>
+            <p
+                class="text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-orange-500 neon-text">
+                NO.</p>
+            <p class="text-xl text-gray-400 mt-4">Puedes comenzar desde cero. Lo único indispensable es:</p>
+        </div>
+
+        <div class="max-w-6xl mx-auto px-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="glass-card p-8 rounded-xl text-center hover:bg-blue-900/20 transition-all group">
+                <div class="text-4xl mb-4 group-hover:scale-110 transition-transform">🧠</div>
+                <h3 class="text-xl font-bold mb-2">Disposición</h3>
+                <p class="text-gray-400">Para aprender nuevas tecnologías.</p>
+            </div>
+            <div class="glass-card p-8 rounded-xl text-center hover:bg-blue-900/20 transition-all group">
+                <div class="text-4xl mb-4 group-hover:scale-110 transition-transform">🤝</div>
+                <h3 class="text-xl font-bold mb-2">Compromiso</h3>
+                <p class="text-gray-400">Real con el equipo y los objetivos.</p>
+            </div>
+            <div class="glass-card p-8 rounded-xl text-center hover:bg-blue-900/20 transition-all group">
+                <div class="text-4xl mb-4 group-hover:scale-110 transition-transform">⏳</div>
+                <h3 class="text-xl font-bold mb-2">Tiempo</h3>
+                <p class="text-gray-400">2 HORAS SEMANALES de estudio y desarrollo.</p>
+            </div>
+            <div class="glass-card p-8 rounded-xl text-center hover:bg-blue-900/20 transition-all group">
+                <div class="text-4xl mb-4 group-hover:scale-110 transition-transform">🔥</div>
+                <h3 class="text-xl font-bold mb-2">Perseverancia</h3>
+                <p class="text-gray-400">Para completar lo que iniciemos.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Development Areas -->
+    <section class="py-20 bg-gradient-to-b from-black to-blue-900/10">
+        <div class="max-w-7xl mx-auto px-4">
+            <h2 class="text-4xl font-orbitron font-bold text-center mb-16"><span class="text-blue-500">AREAS</span> DE
+                DESARROLLO</h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Card 1 -->
+                <div class="glass-card p-8 rounded-2xl relative overflow-hidden group">
+                    <div
+                        class="absolute top-0 right-0 w-24 h-24 bg-blue-500/20 blur-3xl rounded-full group-hover:bg-blue-500/40 transition-all">
+                    </div>
+                    <div class="text-5xl mb-4 text-blue-400 font-orbitron">01</div>
+                    <h3 class="text-2xl font-bold mb-4">Módulos CRM</h3>
+                    <ul class="space-y-2 text-gray-300 list-disc list-inside">
+                        <li>Automatización pastoral</li>
+                        <li>Gestión de miembros</li>
+                        <li>Seguimiento espiritual</li>
+                        <li>Análisis de participación</li>
+                    </ul>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="glass-card p-8 rounded-2xl relative overflow-hidden group">
+                    <div
+                        class="absolute top-0 right-0 w-24 h-24 bg-purple-500/20 blur-3xl rounded-full group-hover:bg-purple-500/40 transition-all">
+                    </div>
+                    <div class="text-5xl mb-4 text-purple-400 font-orbitron">02</div>
+                    <h3 class="text-2xl font-bold mb-4">Software de Gestión</h3>
+                    <ul class="space-y-2 text-gray-300 list-disc list-inside">
+                        <li>Procesos administrativos</li>
+                        <li>Integración ministerial</li>
+                        <li>Optimización operativa</li>
+                    </ul>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="glass-card p-8 rounded-2xl relative overflow-hidden group">
+                    <div
+                        class="absolute top-0 right-0 w-24 h-24 bg-cyan-500/20 blur-3xl rounded-full group-hover:bg-cyan-500/40 transition-all">
+                    </div>
+                    <div class="text-5xl mb-4 text-cyan-400 font-orbitron">03</div>
+                    <h3 class="text-2xl font-bold mb-4">Web 3D Interactiva</h3>
+                    <ul class="space-y-2 text-gray-300 list-disc list-inside">
+                        <li>Experiencias inmersivas</li>
+                        <li>Comunicación innovadora</li>
+                        <li>Visualización avanzada</li>
+                    </ul>
+                </div>
+
+                <!-- Card 4 -->
+                <div class="glass-card p-8 rounded-2xl relative overflow-hidden group md:col-span-2 lg:col-span-1">
+                    <div
+                        class="absolute top-0 right-0 w-24 h-24 bg-green-500/20 blur-3xl rounded-full group-hover:bg-green-500/40 transition-all">
+                    </div>
+                    <div class="text-5xl mb-4 text-green-400 font-orbitron">04</div>
+                    <h3 class="text-2xl font-bold mb-4">Apps Especializadas</h3>
+                    <ul class="space-y-2 text-gray-300 list-disc list-inside text-sm">
+                        <li>Librería digital</li>
+                        <li>Comunicación y medios</li>
+                        <li>Evangelismo digital</li>
+                        <li>Suites ministeriales</li>
+                        <li>Gestión de eventos</li>
+                    </ul>
+                </div>
+
+                <!-- Card 5 -->
+                <div class="glass-card p-8 rounded-2xl relative overflow-hidden group">
+                    <div
+                        class="absolute top-0 right-0 w-24 h-24 bg-red-500/20 blur-3xl rounded-full group-hover:bg-red-500/40 transition-all">
+                    </div>
+                    <div class="text-5xl mb-4 text-red-400 font-orbitron">05</div>
+                    <h3 class="text-2xl font-bold mb-4">Big Data y Tendencias</h3>
+                    <ul class="space-y-2 text-gray-300 list-disc list-inside">
+                        <li>Análisis de crecimiento</li>
+                        <li>Comportamientos de participación</li>
+                        <li>Métricas estratégicas</li>
+                        <li>Proyección basada en datos</li>
+                    </ul>
+                </div>
+
+                <!-- Card 6 (Many More) -->
+                <div
+                    class="glass-card p-8 rounded-2xl relative overflow-hidden group flex items-center justify-center text-center">
+                    <div
+                        class="absolute top-0 right-0 w-24 h-24 bg-yellow-500/20 blur-3xl rounded-full group-hover:bg-yellow-500/40 transition-all">
+                    </div>
+                    <div>
+                        <div class="text-5xl mb-4 text-yellow-400">✨</div>
+                        <h3 class="text-2xl font-bold mb-2 text-white">Y MUCHAS MÁS</h3>
+                        <p class="text-gray-400 text-sm">El límite es nuestra imaginación y las necesidades del reino.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- LIVE DEMOS SECTION -->
+    <section class="py-20 bg-black relative">
+        <div class="max-w-7xl mx-auto px-4">
+            <h2
+                class="text-4xl font-orbitron font-bold text-center mb-4 text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-white">
+                LO QUE CONSTRUIREMOS</h2>
+            <p class="text-center text-gray-400 mb-12">Ejemplos de lo que podemos lograr juntos. Explora estos
+                borradores iniciales.</p>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                <!-- Example 1 -->
+                <div class="glass-card p-4 rounded-xl">
+                    <h3 class="text-xl font-bold mb-4 flex items-center"><span
+                            class="w-3 h-3 bg-green-500 rounded-full mr-2"></span> Plataforma CRM</h3>
+                    <div class="browser-mockup h-[400px] bg-white rounded-b-lg overflow-hidden relative group">
+                        <!-- Use overlay instead of iframe if connection issues fear, but iframe is requested -->
+                        <iframe src="https://plataforma-crm-774843726620.us-west1.run.app/"
+                            class="w-full h-full"></iframe>
+                        <a href="https://plataforma-crm-774843726620.us-west1.run.app/" target="_blank"
+                            class="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-sm">
+                            <span class="px-6 py-3 bg-blue-600 text-white rounded-lg font-bold">ABRIR EN PANTALLA
+                                COMPLETA</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Example 2 -->
+                <div class="glass-card p-4 rounded-xl">
+                    <h3 class="text-xl font-bold mb-4 flex items-center"><span
+                            class="w-3 h-3 bg-purple-500 rounded-full mr-2"></span> Cronología Sol de Justicia</h3>
+                    <div class="browser-mockup h-[400px] bg-white rounded-b-lg overflow-hidden relative group">
+                        <iframe src="https://cronolog-a-sol-de-justicia-774843726620.us-west1.run.app/"
+                            class="w-full h-full"></iframe>
+                        <a href="https://cronolog-a-sol-de-justicia-774843726620.us-west1.run.app/" target="_blank"
+                            class="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-sm">
+                            <span class="px-6 py-3 bg-purple-600 text-white rounded-lg font-bold">ABRIR EN PANTALLA
+                                COMPLETA</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Training Tools -->
+    <section class="py-20 border-t border-white/10">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <h2 class="text-3xl font-orbitron font-bold mb-12">TE CAPACITAREMOS EN</h2>
+            <div class="flex flex-wrap justify-center gap-4">
+                <span
+                    class="px-6 py-2 rounded-full border border-blue-500 bg-blue-500/10 text-blue-300 font-mono">Google
+                    Antigravity</span>
+                <span
+                    class="px-6 py-2 rounded-full border border-purple-500 bg-purple-500/10 text-purple-300 font-mono">Cloud
+                    Computing</span>
+                <span
+                    class="px-6 py-2 rounded-full border border-green-500 bg-green-500/10 text-green-300 font-mono">Google
+                    AI Studio</span>
+                <span
+                    class="px-6 py-2 rounded-full border border-cyan-500 bg-cyan-500/10 text-cyan-300 font-mono">Gemini</span>
+                <span
+                    class="px-6 py-2 rounded-full border border-yellow-500 bg-yellow-500/10 text-yellow-300 font-mono">NanoBanana
+                    Pro</span>
+                <span
+                    class="px-6 py-2 rounded-full border border-red-500 bg-red-500/10 text-red-300 font-mono">Flow</span>
+                <span class="px-6 py-2 rounded-full border border-pink-500 bg-pink-500/10 text-pink-300 font-mono">Kling
+                    AI</span>
+                <span
+                    class="px-6 py-2 rounded-full border border-indigo-500 bg-indigo-500/10 text-indigo-300 font-mono">DeepSeek
+                    AI</span>
+                <span
+                    class="px-6 py-2 rounded-full border border-gray-500 bg-gray-500/10 text-gray-300 font-mono italic">...
+                    y todas aquellas más que necesitemos</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Goals & CTA -->
+    <section class="py-20 relative bg-gradient-to-t from-blue-900/20 to-black text-center">
+        <div class="max-w-4xl mx-auto px-4">
+            <h2 class="text-5xl font-orbitron font-bold mb-8">OBJETIVO 2026</h2>
+            <div class="grid grid-cols-2 gap-8 mb-12 text-left">
+                <div class="glass-card p-6 rounded-lg">
+                    <h4 class="text-blue-400 font-bold mb-2">Herramientas Propias</h4>
+                    <p class="text-sm">En funcionamiento y estables.</p>
+                </div>
+                <div class="glass-card p-6 rounded-lg">
+                    <h4 class="text-purple-400 font-bold mb-2">Equipo Sólido</h4>
+                    <p class="text-sm">Capacitado y comprometido.</p>
+                </div>
+                <div class="glass-card p-6 rounded-lg">
+                    <h4 class="text-cyan-400 font-bold mb-2">Escalabilidad</h4>
+                    <p class="text-sm">Sistemas listos para crecer.</p>
+                </div>
+                <div class="glass-card p-6 rounded-lg">
+                    <h4 class="text-green-400 font-bold mb-2">Impacto Real</h4>
+                    <p class="text-sm">Algo que funcione y marque diferencia.</p>
+                </div>
+            </div>
+
+            <div class="glass-card p-8 rounded-2xl border border-yellow-500/30 bg-yellow-900/10 mb-12">
+                <h3 class="text-2xl font-bold text-yellow-500 mb-4">⚠️ TIENES HASTA EL DOMINGO PARA DECIDIR</h3>
+                <p class="mb-6">No buscamos curiosidad pasajera. Buscamos compromiso serio para construir.</p>
+                <div class="flex flex-col md:flex-row justify-center items-center gap-6">
+                    <div class="text-left text-sm text-gray-400">
+                        <p>✅ Asignar horas semanales</p>
+                        <p>✅ No desertar</p>
+                    </div>
+                    <div class="text-left text-sm text-gray-400">
+                        <p>✅ Disciplina y constancia</p>
+                        <p>✅ Trabajo en equipo</p>
+                    </div>
+                </div>
+            </div>
+
+            <a href="https://docs.google.com/forms/d/e/1FAIpQLSdrZL0spcms0wOBPw6_WVLF1h5NttfWt1v7FMVzvje_qiHriQ/viewform?usp=header"
+                target="_blank"
+                class="block w-full md:w-auto px-12 py-5 bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 rounded-full font-bold text-2xl shadow-[0_0_50px_rgba(188,19,254,0.5)] hover:shadow-[0_0_80px_rgba(188,19,254,0.8)] hover:scale-105 transition-all animate-pulse">
+                ¡QUIERO SER PARTE DEL EQUIPO!
+            </a>
+            <p class="mt-4 text-gray-500 text-sm">Este puede ser el inicio de algo grande. Hazlo con convicción.</p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-8 bg-black text-center text-gray-600 text-sm">
+        <p>© 2026 Iglesia Local - Equipo de Innovación & AI.</p>
+    </footer>
+
+    <script>
+        // THREE.JS BACKGROUND
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+        // Particles
+        const particlesGeometry = new THREE.BufferGeometry();
+        const particlesCount = 700;
+        const posArray = new Float32Array(particlesCount * 3);
+
+        for (let i = 0; i < particlesCount * 3; i++) {
+            posArray[i] = (Math.random() - 0.5) * 15;
+        }
+
+        particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+
+        // Material
+        const material = new THREE.PointsMaterial({
+            size: 0.02,
+            color: 0x00f3ff,
+            transparent: true,
+            opacity: 0.8,
+            blending: THREE.AdditiveBlending
+        });
+
+        const particlesMesh = new THREE.Points(particlesGeometry, material);
+        scene.add(particlesMesh);
+
+        // Lines connecting particles
+        // Simple connecting lines logic is computationally heavy for vanilla JS in a loop without shaders, 
+        // using a simpler geometric shape wireframe instead for better performance and look.
+
+        const geometry = new THREE.IcosahedronGeometry(4, 1);
+        const wireframe = new THREE.WireframeGeometry(geometry);
+        const line = new THREE.LineSegments(wireframe);
+        line.material.depthTest = false;
+        line.material.opacity = 0.1;
+        line.material.transparent = true;
+        line.material.color = new THREE.Color(0xbc13fe);
+        scene.add(line);
+
+        const geometry2 = new THREE.IcosahedronGeometry(6, 1);
+        const wireframe2 = new THREE.WireframeGeometry(geometry2);
+        const line2 = new THREE.LineSegments(wireframe2);
+        line2.material.depthTest = false;
+        line2.material.opacity = 0.05;
+        line2.material.transparent = true;
+        line2.material.color = new THREE.Color(0x00f3ff);
+        scene.add(line2);
+
+
+        camera.position.z = 5;
+
+        // Interactive Mouse
+        let mouseX = 0;
+        let mouseY = 0;
+
+        document.addEventListener('mousemove', (event) => {
+            mouseX = event.clientX / window.innerWidth - 0.5;
+            mouseY = event.clientY / window.innerHeight - 0.5;
+        });
+
+        // Animation Loop
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const elapsedTime = clock.getElapsedTime();
+
+            particlesMesh.rotation.y = elapsedTime * 0.05;
+            particlesMesh.rotation.x = mouseY * 0.2;
+            particlesMesh.rotation.y += mouseX * 0.2;
+
+            line.rotation.x += 0.001;
+            line.rotation.y += 0.001;
+
+            line2.rotation.x -= 0.002;
+            line2.rotation.y -= 0.002;
+
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // Resize
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // GSAP Animations
+        gsap.registerPlugin(ScrollTrigger);
+
+        gsap.utils.toArray('.glass-card').forEach(card => {
+            gsap.from(card, {
+                scrollTrigger: {
+                    trigger: card,
+                    start: "top 85%",
+                },
+                y: 50,
+                opacity: 0,
+                duration: 0.8,
+                ease: "power2.out"
+            });
+        });
+
+        // VIDEO MODAL LOGIC
+        const modal = document.getElementById("videoModal");
+        const closeBtn = document.querySelector(".close-modal");
+        const videoElement = document.getElementById("intro-video");
+        const videoURL = "https://soldejusticia.org.co/wp-content/uploads/2026/02/46fffb65-f964-4f19-bcb3-21778c287c87.mp4";
+
+        // Check Session Storage - Changed key to 'introVideoPlayed_v2' to force reset for you
+        window.addEventListener('load', function () {
+            setTimeout(() => {
+                if (!sessionStorage.getItem('introVideoPlayed_v2')) {
+                    modal.style.display = "flex";
+
+                    // Force video settings for maximum compatibility
+                    videoElement.src = videoURL;
+                    videoElement.muted = true; // Crucial for autoplay
+                    videoElement.defaultMuted = true;
+                    videoElement.setAttribute('playsinline', '');
+                    videoElement.setAttribute('autoplay', '');
+
+                    // Attempt to play
+                    const playPromise = videoElement.play();
+
+                    if (playPromise !== undefined) {
+                        playPromise.then(_ => {
+                            // Autoplay started!
+                        }).catch(error => {
+                            console.log("Autoplay was prevented. User interaction required.");
+                            // Fallback: show controls so user can click play if blocked
+                            videoElement.controls = false; // Keep it false, try to force it
+                            videoElement.muted = true;
+                            videoElement.play();
+                        });
+                    }
+
+                    sessionStorage.setItem('introVideoPlayed_v2', 'true');
+                }
+            }, 500); // Reduced delay to 500ms
+        });
+
+        closeBtn.onclick = function () {
+            modal.style.display = "none";
+            videoElement.pause();
+            videoElement.src = "";
+        }
+
+        window.onclick = function (event) {
+            if (event.target == modal) {
+                modal.style.display = "none";
+                videoElement.pause();
+                videoElement.src = "";
+            }
+        }
+    </script>
+</body>
+
+</html>
